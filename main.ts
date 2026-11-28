@@ -10,10 +10,16 @@
 //
 // The program writes exactly that one word, nothing else, to /output/entry.txt.
 // Deterministic, no network, no external assets, stdlib only.
-import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
+import { mkdirSync, writeFileSync, chmodSync, readFileSync } from "node:fs";
 
 const WORD = "bottleneck";
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", WORD, "utf8");
 chmodSync("/output/entry.txt", 0o644);
+
+// Self-check: the gate needs 1-30 UTF-8 chars, not only whitespace.
+const written = readFileSync("/output/entry.txt", "utf8");
+if (written !== WORD || WORD.length < 1 || WORD.length > 30) {
+  throw new Error("entry.txt does not hold the word");
+}
